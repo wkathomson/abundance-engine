@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Abundance Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e17;--bg2:#111827;--bg3:#1a2234;--srf:#1e293b;--brd:#2d3a4f;--txt:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;--cy:#22d3ee;--cy2:#06b6d4;--rs:#f43f5e;--gd:#fbbf24;--gn:#34d399;--or:#fb923c;--pr:#a78bfa;--bl:#60a5fa;--rd:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100dvh;overflow-x:hidden;font-size:17px;line-height:1.55}
+.screen{display:none;min-height:100dvh}.screen.active{display:flex;flex-direction:column}
+#title-screen{justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+#title-screen::before{content:'';position:absolute;top:20%;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(34,211,238,.08),rgba(244,63,94,.05) 50%,transparent 70%);border-radius:50%;animation:pg 4s ease-in-out infinite}
+@keyframes pg{0%,100%{transform:translateX(-50%) scale(1);opacity:.6}50%{transform:translateX(-50%) scale(1.2);opacity:1}}
+.tl{font-family:'IBM Plex Mono',monospace;font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cy);margin-bottom:1rem;position:relative;z-index:1}
+.tm{font-family:'DM Serif Display',serif;font-size:2.8rem;line-height:1.1;margin-bottom:.75rem;position:relative;z-index:1;background:linear-gradient(135deg,var(--txt),var(--cy));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tsub{font-size:1.05rem;color:var(--tx2);max-width:320px;margin:0 auto 2.5rem;position:relative;z-index:1;font-weight:300}
+.btn-p{background:linear-gradient(135deg,var(--cy2),var(--cy));color:#0a0e17;border:none;padding:1rem 2.5rem;font-family:'IBM Plex Sans',sans-serif;font-size:1.1rem;font-weight:600;border-radius:12px;cursor:pointer;position:relative;z-index:1;transition:transform .15s}
+.btn-p:active{transform:scale(.97)}
+.topb{display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:var(--bg2);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100}
+.tbl{display:flex;flex-direction:column}.yr{font-family:'DM Serif Display',serif;font-size:1.15rem}.qr{font-size:.7rem;color:var(--tx3);font-family:'IBM Plex Mono',monospace}
+.tbr{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:flex;align-items:center;gap:2px;background:var(--bg3);padding:3px 7px;border-radius:14px;font-size:.72rem;font-weight:500;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.pill.dn{background:rgba(239,68,68,.15);color:var(--rd)}.pill.dw{background:rgba(251,146,60,.12);color:var(--or)}
+.spec{padding:.35rem .7rem;background:var(--bg2);border-bottom:1px solid var(--brd)}
+.spec-l{display:flex;justify-content:space-between;font-size:.62rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.sl{color:var(--cy)}.sd{color:var(--rs)}
+.spec-t{height:6px;background:linear-gradient(90deg,var(--cy),var(--bg3) 50%,var(--rs));border-radius:3px;position:relative}
+.spec-m{position:absolute;top:-5px;width:16px;height:16px;background:#fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,255,255,.4);transition:left .6s cubic-bezier(.34,1.56,.64,1)}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:.35rem .6rem}
+.ga{background:var(--srf);border-radius:7px;padding:5px 6px;text-align:center;border:1px solid var(--brd)}
+.ga.warn{border-color:var(--rd);background:rgba(239,68,68,.06)}
+.ga-v{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600}
+.ga-l{font-size:.65rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.02em}
+.ga-d{font-size:.62rem;font-family:'IBM Plex Mono',monospace;margin-top:1px}
+.ga-d.up{color:var(--gn)}.ga-d.dnn{color:var(--rs)}.ga-d.nt{color:var(--tx3)}
+.ga-bar{height:3px;background:var(--bg3);border-radius:2px;margin-top:2px;overflow:hidden}
+.ga-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.ga-hint{font-size:.58rem;color:var(--tx3);font-style:italic;margin-top:1px;line-height:1.2}
+.fisc{margin:.35rem .6rem;padding:.55rem .65rem;background:var(--srf);border:1px solid var(--brd);border-radius:8px}
+.fr{display:flex;justify-content:space-between;margin-bottom:3px;font-size:.82rem}.fr:last-child{margin:0}
+.fl{color:var(--tx3);font-size:.72rem}.fv{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.78rem}
+.fg{color:var(--gn)}.fd{color:var(--or)}.fb{color:var(--bl)}
+.brow{display:flex;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--brd)}
+.bbtn{flex:1;padding:6px;background:var(--bg3);border:1px solid var(--brd);border-radius:7px;color:var(--txt);font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;text-align:center}
+.bbtn:active{background:var(--srf)}.bbtn.dis{opacity:.3;cursor:not-allowed}
+.bbtn .ba{font-family:'IBM Plex Mono',monospace;color:var(--gd);font-weight:600}
+.bbtn .bc2{font-size:.65rem;color:var(--tx3);display:block}
+.mood{margin:.35rem .6rem;padding:.5rem .65rem;background:var(--srf);border:1px solid var(--brd);border-radius:8px;display:flex;align-items:center;gap:.4rem}
+.mood.volatile{border-color:var(--rd);background:rgba(239,68,68,.08);animation:pw 1.5s ease-in-out infinite}
+.mood.restless{border-color:var(--or);background:rgba(251,146,60,.06)}
+@keyframes pw{0%,100%{opacity:1}50%{opacity:.85}}
+.mi{font-size:1.1rem}.mt{flex:1}
+.ms{font-size:.7rem;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
+.ms.stable{color:var(--gn)}.ms.restless{color:var(--or)}.ms.volatile{color:var(--rd)}
+.md{font-size:.82rem;color:var(--tx2);line-height:1.35}
+.md strong{color:var(--txt)}
+.oppo{margin:0 .6rem .25rem;padding:.45rem .65rem;background:rgba(244,63,94,.05);border:1px solid rgba(244,63,94,.15);border-radius:8px}
+.oppo-l{font-size:.65rem;font-family:'IBM Plex Mono',monospace;color:var(--rs);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.oppo-t{font-size:.82rem;color:var(--tx2);line-height:1.35}
+.brief{margin:.35rem .6rem;background:var(--srf);border:1px solid var(--brd);border-radius:9px;padding:.7rem;border-left:3px solid var(--cy)}
+.brief.dk{border-left-color:var(--rs)}
+.bh{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+.bhl{font-family:'DM Serif Display',serif;font-size:1.15rem;line-height:1.2;margin-bottom:.3rem}
+.bb{font-size:.88rem;color:var(--tx2);line-height:1.4}
+/* ACTION BUTTONS ROW */
+.actions{display:flex;gap:5px;margin:.35rem .6rem}
+.act-btn{flex:1;padding:8px 5px;background:var(--bg3);border:1.5px solid var(--brd);border-radius:8px;color:var(--txt);font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;text-align:center;transition:background .2s}
+.act-btn:active{background:var(--srf)}
+.act-btn.used{opacity:.3;cursor:not-allowed;border-color:var(--brd);color:var(--tx3)}
+.act-btn .act-icon{display:block;font-size:1.1rem;margin-bottom:2px}
+.act-btn .act-sub{display:block;font-size:.6rem;color:var(--tx3);font-weight:400;font-family:'IBM Plex Mono',monospace}
+.act-poll{border-color:var(--pr);color:var(--pr)}
+.act-tt{border-color:var(--gd);color:var(--gd)}
+.act-rs{border-color:var(--bl);color:var(--bl)}
+.poll-r{margin:.3rem .6rem;padding:.55rem .7rem;background:rgba(167,139,250,.12);border:2px solid rgba(167,139,250,.3);border-radius:8px;font-size:.85rem;color:var(--txt);line-height:1.35;animation:pi .4s ease-out}
+.poll-r strong{color:var(--pr);font-size:.92rem}
+@keyframes pi{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.tt-result{margin:.3rem .6rem;padding:.55rem .7rem;border:2px solid;border-radius:8px;font-size:.85rem;line-height:1.35;animation:pi .4s ease-out}
+.tt-result.success{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--gn)}
+.tt-result.fail{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--rs)}
+.tt-result strong{color:var(--txt)}
+.decs{padding:0 .6rem .6rem}
+.dl{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem;margin-top:.25rem}
+.dc{background:var(--srf);border:1.5px solid var(--brd);border-radius:9px;padding:.7rem;margin-bottom:.45rem;cursor:pointer;transition:border-color .2s,background .2s}
+.dc.sel{border-color:var(--cy);background:rgba(34,211,238,.06)}
+.dc.sel.dko{border-color:var(--rs);background:rgba(244,63,94,.06)}
+.dc.lk{opacity:.35;cursor:not-allowed}
+.dc.pop{box-shadow:0 0 0 2px var(--pr);background:rgba(167,139,250,.08);position:relative}
+.dc.pop::before{content:'📊 POPULAR';position:absolute;top:-10px;left:8px;font-size:.6rem;font-family:'IBM Plex Mono',monospace;color:var(--pr);background:var(--bg);padding:1px 6px;border-radius:3px;letter-spacing:.04em}
+.dc.tt-new{box-shadow:0 0 0 2px var(--gd);background:rgba(251,191,36,.06);position:relative}
+.dc.tt-new::before{content:'🏛️ THINK TANK';position:absolute;top:-10px;left:8px;font-size:.6rem;font-family:'IBM Plex Mono',monospace;color:var(--gd);background:var(--bg);padding:1px 6px;border-radius:3px;letter-spacing:.04em}
+.dt{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;gap:4px}
+.dti{font-weight:600;font-size:.92rem;flex:1}
+.dco{display:flex;gap:3px;flex-shrink:0}
+.dco span{font-size:.65rem;font-family:'IBM Plex Mono',monospace;padding:1px 5px;border-radius:4px}
+.cb{background:rgba(251,191,36,.12);color:var(--gd)}.cp{background:rgba(167,139,250,.12);color:var(--pr)}.cg{background:rgba(52,211,153,.12);color:var(--gn)}
+.dd{font-size:.82rem;color:var(--tx2);line-height:1.35;margin-bottom:3px}
+.dfx{display:flex;gap:3px;flex-wrap:wrap}
+.fx{font-size:.62rem;font-family:'IBM Plex Mono',monospace;padding:1px 4px;border-radius:3px}
+.fxg{color:var(--gn);background:rgba(52,211,153,.1)}.fxb{color:var(--rs);background:rgba(244,63,94,.1)}
+.dtg{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.tg{font-size:.62rem;padding:1px 5px;border-radius:3px;font-family:'IBM Plex Mono',monospace}
+.tl2{color:var(--cy);background:rgba(34,211,238,.1)}.td{color:var(--rs);background:rgba(244,63,94,.1)}.tn{color:var(--tx3);background:var(--bg)}.tr{color:var(--gn);background:rgba(52,211,153,.08)}
+.advb{position:fixed;bottom:0;left:0;right:0;padding:.45rem .7rem;padding-bottom:max(.45rem,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 30%);z-index:100}
+.btn-a{width:100%;padding:.8rem;background:linear-gradient(135deg,var(--cy2),var(--cy));color:#0a0e17;border:none;border-radius:11px;font-family:'IBM Plex Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .15s}
+.btn-a:active{transform:scale(.97)}
+.rem{text-align:center;font-size:.68rem;color:var(--tx3);margin-bottom:3px;font-family:'IBM Plex Mono',monospace}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;justify-content:center;align-items:flex-end;padding:.5rem;backdrop-filter:blur(4px)}
+.mo.active{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:1.1rem;width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;animation:mu .3s ease-out}
+@keyframes mu{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-i{font-size:1.8rem;margin-bottom:.3rem}
+.modal h3{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:.25rem}
+.modal p{color:var(--tx2);font-size:.88rem;margin-bottom:.5rem;line-height:1.45}
+.modal .cw{font-size:.8rem;color:var(--or);font-style:italic;margin-bottom:.4rem}
+.modal .fw{font-size:.8rem;color:var(--rd);font-weight:500;margin-bottom:.45rem;padding:.4rem .55rem;background:rgba(239,68,68,.08);border-radius:6px}
+.co{background:var(--bg3);border:1.5px solid var(--brd);border-radius:9px;padding:.7rem;margin-bottom:.4rem;cursor:pointer;transition:border-color .2s,background .2s}
+.co:active{background:var(--srf)}.co.clk{opacity:.35;cursor:not-allowed}
+.co.pop{box-shadow:0 0 0 2px var(--pr);background:rgba(167,139,250,.08);position:relative}
+.co.pop::before{content:'📊 POPULAR';position:absolute;top:-10px;left:8px;font-size:.6rem;font-family:'IBM Plex Mono',monospace;color:var(--pr);background:var(--bg2);padding:1px 6px;border-radius:3px}
+.cot{font-weight:600;font-size:.88rem;margin-bottom:2px}
+.cod{font-size:.8rem;color:var(--tx2);line-height:1.3}
+.cofx{margin-top:3px;display:flex;gap:3px;flex-wrap:wrap}
+.cpoll{text-align:center;margin-top:.45rem;padding-top:.45rem;border-top:1px solid var(--brd)}
+.btn-cp{padding:6px 16px;background:var(--bg3);border:1.5px solid var(--pr);border-radius:7px;color:var(--pr);font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer}
+.btn-cp.used{opacity:.3;cursor:not-allowed;border-color:var(--brd);color:var(--tx3)}
+.qr-title{font-family:'DM Serif Display',serif;font-size:1.15rem;margin-bottom:.5rem;text-align:center}
+.qr-section{margin-bottom:.6rem}
+.qr-head{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem}
+.qr-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:.85rem;border-bottom:1px solid rgba(45,58,79,.5)}
+.qr-row:last-child{border:none}
+.qr-metric{color:var(--tx2)}
+.qr-val{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.qr-val.up{color:var(--gn)}.qr-val.dn{color:var(--rs)}.qr-val.nt{color:var(--tx3)}
+.qr-cap{margin-top:.4rem;padding:.45rem .55rem;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.15);border-radius:7px;font-size:.8rem;color:var(--cy);text-align:center}
+.btn-qr{width:100%;padding:.75rem;background:var(--cy);color:#0a0e17;border:none;border-radius:10px;font-family:'IBM Plex Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.5rem}
+#end-screen{justify-content:flex-start;align-items:center;text-align:center;padding:1.5rem;overflow-y:auto}
+.end-v{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:.4rem;line-height:1.15}
+.end-d{color:var(--tx2);font-size:.95rem;max-width:330px;margin:0 auto .8rem;line-height:1.4}
+.end-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;max-width:340px;margin:0 auto .8rem}
+.es{background:var(--srf);border-radius:8px;padding:7px;border:1px solid var(--brd)}
+.esv{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600}
+.esl{font-size:.62rem;color:var(--tx3);text-transform:uppercase}
+.port{background:var(--srf);border:1px solid var(--brd);border-radius:10px;padding:.9rem;max-width:340px;margin:0 auto .8rem;text-align:left}
+.port h4{font-family:'DM Serif Display',serif;font-size:.95rem;margin-bottom:.3rem;color:var(--tx2)}
+.port p{font-size:.85rem;color:var(--tx2);line-height:1.5}
+.legacy{background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:.8rem;max-width:340px;margin:0 auto .8rem;text-align:center}
+.legacy-score{font-family:'DM Serif Display',serif;font-size:2.2rem}
+.legacy-label{font-size:.7rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+.legacy-desc{font-size:.78rem;color:var(--tx2);margin-top:.3rem}
+.sg{flex:1;overflow-y:auto;padding-bottom:5rem}
+</style>
+</head>
+<body>
+<div id="title-screen" class="screen active">
+<div class="tl">Policy Simulation</div>
+<div class="tm">The Abundance Engine</div>
+<div class="tsub">You have five years. The resources exist. The question is what kind of abundance you build — and for whom.</div>
+<button class="btn-p" onclick="startGame()">Take Office</button>
+</div>
+<div id="game-screen" class="screen">
+<div class="topb"><div class="tbl"><div class="yr" id="yr"></div><div class="qr" id="qr"></div></div>
+<div class="tbr"><div class="pill" id="pB">💰<span id="dB">30</span></div><div class="pill" id="pD">📉<span id="dD">0</span></div><div class="pill" id="pC">⚡<span id="dC">25</span></div></div></div>
+<div class="spec"><div class="spec-l"><span class="sl">Light</span><span class="sd">Dark</span></div><div class="spec-t"><div class="spec-m" id="specM" style="left:50%"></div></div></div>
+<div class="sg" id="sg">
+<div class="gauges" id="gauges"></div>
+<div id="fiscA"></div><div id="moodA"></div><div id="oppoA"></div><div id="briefA"></div>
+<div id="actionsA"></div><div id="resultA"></div>
+<div class="decs" id="decA"></div>
+</div>
+<div class="advb"><div class="rem" id="rem"></div><button class="btn-a" onclick="advance()">Advance Quarter →</button></div>
+</div>
+<div id="end-screen" class="screen"></div>
+<div class="mo" id="moO"><div class="modal" id="moC"></div></div>
+
+<script>
+let S={},hand=[];
+function fresh(){return{turn:0,maxT:20,bud:30,pc:25,debt:0,spec:50,gdp:100,well:50,ineq:50,emit:100,cap:35,legit:55,appr:50,sel:{},hist:[],used:new Set(),mFoc:null,mSt:'stable',mIgn:0,cFlags:{},polls:2,pRev:false,cpRev:false,prevSnap:null,ttUses:2,ttPolicy:null,ttResult:null,reshuffles:0,maxReshuffles:3}}
+
+function cascade(){
+  if(S.ineq>60)S.legit-=(S.ineq-60)*.08;
+  if(S.ineq>55)S.well-=(S.ineq-55)*.05;
+  if(S.well<40)S.appr-=(40-S.well)*.06;
+  if(S.well<35)S.legit-=(35-S.well)*.04;
+  if(S.emit>110)S.gdp-=(S.emit-110)*.03;
+  if(S.debt>80)S.legit-=(S.debt-80)*.04;
+  if(S.debt>100){S.legit-=2;S.appr-=1}
+  if(S.debt>60)S.cap-=(S.debt-60)*.02;
+  if(S.gdp<90)S.well-=(90-S.gdp)*.05;
+  if(S.cap<20){S.legit-=1;S.appr-=1}
+}
+function capMult(){
+  if(S.cap>=80)return 1.5;if(S.cap>=65)return 1.3;if(S.cap>=50)return 1.1;
+  if(S.cap>=35)return .9;if(S.cap>=20)return .65;return .35;
+}
+function calcRev(){let g=Math.round(S.gdp*.04),d=Math.round(S.debt*.06);return{gross:g,ds:d,net:g-d}}
+function borrowCap(){
+  let conf=Math.min(100,(S.gdp*.3+S.cap*.4+S.legit*.3))/100;
+  let room=Math.max(0,Math.round(S.gdp*1.2)-S.debt);
+  let can=Math.round(room*conf*.3);
+  return{sm:Math.min(can,10),lg:Math.min(can,20),conf:Math.round(conf*100)};
+}
+
+// MOOD
+const MOODS=[
+{key:'housing',label:'housing costs',trig:s=>s.ineq>55,demand:'Public demands housing action. <strong>Inequality erodes legitimacy & wellbeing.</strong>',vol:s=>s.ineq>65},
+{key:'nhs',label:'NHS crisis',trig:s=>s.well<45,demand:'Healthcare fury. <strong>Low wellbeing drags approval & legitimacy.</strong>',vol:s=>s.well<35},
+{key:'climate',label:'climate inaction',trig:s=>s.emit>90,demand:'Climate anxiety. <strong>High emissions cost GDP through damage.</strong>',vol:s=>s.emit>110},
+{key:'economy',label:'stagnation',trig:s=>s.gdp<95,demand:'Growth stalling. <strong>Low GDP cuts revenue & wellbeing.</strong>',vol:s=>s.gdp<85},
+{key:'inequality',label:'inequality',trig:s=>s.ineq>60,demand:'Gap untenable. <strong>Erodes legitimacy & wellbeing.</strong>',vol:s=>s.ineq>70},
+{key:'trust',label:'distrust',trig:s=>s.legit<45,demand:'Government distrusted. <strong>Limits borrowing & political capital.</strong>',vol:s=>s.legit<30},
+{key:'jobs',label:'job insecurity',trig:s=>s.turn>4&&s.gdp<100,demand:'Workers feel expendable. <strong>Feeds inequality & saps wellbeing.</strong>',vol:s=>s.gdp<88},
+{key:'debt',label:'debt alarm',trig:s=>s.debt>60,demand:'Fiscal hawks circling. <strong>Debt costs revenue & erodes legitimacy.</strong>',vol:s=>s.debt>100},
+{key:'crime',label:'public safety',trig:s=>s.well<42&&s.ineq>55,demand:'Crime anxiety. <strong>Inequality + low wellbeing = insecurity.</strong>',vol:s=>s.well<35&&s.ineq>60},
+];
+function updMood(){
+  let v=MOODS.filter(m=>m.vol(S)),r=MOODS.filter(m=>m.trig(S)&&!m.vol(S));
+  if(v.length){S.mSt='volatile';S.mFoc=v[Math.floor(Math.random()*v.length)]}
+  else if(r.length){S.mSt='restless';S.mFoc=r[Math.floor(Math.random()*r.length)]}
+  else{S.mSt='stable';S.mFoc=null;S.mIgn=0}
+}
+function getOppo(){
+  let w=[{c:S.gdp<95,t:'"GDP stagnant. Where\'s the growth plan?"'},{c:S.ineq>58,t:'"Inequality worsens. The rich get richer."'},{c:S.emit>95,t:'"Emissions unmoved. Broken promises."'},{c:S.well<45,t:'"Wellbeing falling. What kind of abundance?"'},{c:S.cap<35,t:'"State can\'t deliver. Government by press release."'},{c:S.legit<45,t:'"Trust collapsed. Governing without consent."'},{c:S.debt>80,t:'"Mortgaging our children\'s future."'},{c:S.spec>60,t:'"Handing country to corporations."'},{c:S.spec<35,t:'"Big-state overreach."'}];
+  let v=w.filter(x=>x.c);return v.length?v[Math.floor(Math.random()*v.length)]:null;
+}
+
+// THINK TANK EMERGENCY POLICIES
+const TT_POLICIES={
+  housing:{t:'Emergency Housing Relief',d:'Rapid-build modular homes + rent freeze. Rushed but visible.',ok:{ineq:-4,well:3,appr:4,legit:2},fail:{cap:-3,gdp:-2,appr:-2,legit:-1}},
+  nhs:{t:'NHS Emergency Package',d:'Fast-track recruitment + agency staff surge.',ok:{well:5,appr:4,legit:3},fail:{cap:-2,gdp:-3,well:1}},
+  climate:{t:'Climate Emergency Measures',d:'Immediate coal ban + green retrofit blitz.',ok:{emit:-7,legit:3,appr:3},fail:{gdp:-4,cap:-2,appr:-1}},
+  economy:{t:'Emergency Growth Package',d:'Tax breaks + infrastructure fast-track.',ok:{gdp:5,appr:3,well:2},fail:{ineq:4,emit:3,legit:-2}},
+  inequality:{t:'Emergency Redistribution',d:'One-off wealth levy + universal payment.',ok:{ineq:-5,well:3,appr:3,legit:3},fail:{gdp:-3,cap:-2,appr:-2}},
+  trust:{t:'Democratic Renewal Package',d:'Emergency citizens\' assembly + transparency reforms.',ok:{legit:6,well:2,appr:2},fail:{cap:-2,pc:-5,appr:-1}},
+  jobs:{t:'Emergency Jobs Programme',d:'State-funded employment + retraining vouchers.',ok:{well:4,ineq:-3,appr:3},fail:{gdp:-3,cap:-2,debt:8}},
+  debt:{t:'Fiscal Consolidation Plan',d:'Targeted cuts + efficiency programme.',ok:{debt:-10,legit:3,appr:1},fail:{well:-3,cap:-3,appr:-3}},
+  crime:{t:'Community Safety Sprint',d:'Neighbourhood policing + youth centres.',ok:{well:3,ineq:-2,legit:3,appr:3},fail:{cap:-2,gdp:-1,appr:-1}},
+};
+
+function useThinkTank(){
+  if(S.ttUses<=0||!S.mFoc||S.ttPolicy)return;
+  S.ttUses--;
+  let tp=TT_POLICIES[S.mFoc.key];
+  if(!tp)return;
+  // 55% success, capacity improves odds
+  let successChance=.55+(S.cap-50)*.004; // range ~.35 to .75
+  let success=Math.random()<successChance;
+  S.ttResult={policy:tp,success};
+  // Generate emergency policy card for the hand
+  let fxObj=success?{...tp.ok}:{...tp.fail};
+  S.ttPolicy={id:'tt_emergency',s:'Emergency',t:tp.t,d:tp.d+(success?' Think tank advice proved sound.':' Rushed implementation caused problems.'),l:success?6:0,dk:success?0:4,bc:success?5:3,pc:3,pg:0,rv:0,fx:fxObj,_isTT:true};
+  render();
+  setTimeout(()=>{let el=document.getElementById('ttBox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},100);
+}
+
+// RESHUFFLE
+function reshuffle(){
+  if(S.reshuffles>=S.maxReshuffles)return;
+  S.reshuffles++;
+  // Diminishing returns: first gives +12, second +7, third +3, also costs legitimacy increasingly
+  let gains=[12,7,3];
+  let legitCosts=[0,-3,-6];
+  let apprCosts=[1,-2,-4];
+  let pcGain=gains[S.reshuffles-1]||2;
+  let legitHit=legitCosts[S.reshuffles-1]||0;
+  let apprHit=apprCosts[S.reshuffles-1]||0;
+  S.pc=Math.min(60,S.pc+pcGain);
+  S.legit+=legitHit;S.appr+=apprHit;
+  S.legit=Math.max(0,S.legit);S.appr=Math.max(0,S.appr);
+  render();
+}
+
+// POLICIES
+const P=[
+{id:'e1',s:'Energy',t:'Community Energy Co-ops',d:'Local renewable co-ops. Slow, transformative.',l:14,dk:0,bc:14,pc:6,pg:0,rv:0,fx:{emit:-5,well:3,ineq:-4,cap:2,legit:3,gdp:-2}},
+{id:'e2',s:'Energy',t:'Green Industrial Deal',d:'State-backed renewables, private delivery.',l:5,dk:3,bc:9,pc:4,pg:0,rv:1,fx:{emit:-3,gdp:2,cap:1}},
+{id:'e3',s:'Energy',t:'Energy Deregulation',d:'Strip regulation. Ownership concentrates.',l:0,dk:13,bc:2,pc:3,pg:4,rv:3,fx:{emit:-1,gdp:5,ineq:6,legit:-4,cap:-2}},
+{id:'e4',s:'Energy',t:'Grid Buyback',d:'Renationalise grid. Enormous cost.',l:13,dk:0,bc:22,pc:14,pg:0,rv:4,fx:{cap:5,legit:4,ineq:-3,gdp:-3,emit:-3}},
+{id:'e5',s:'Energy',t:'Fracking Emergency',d:'Shale gas. Cheap, devastating.',l:0,dk:12,bc:3,pc:4,pg:6,rv:5,fx:{gdp:5,emit:8,legit:-7,well:-4,appr:-6}},
+{id:'e6',s:'Energy',t:'Rooftop Solar Mandate',d:'Solar on all new builds.',l:8,dk:0,bc:6,pc:4,pg:2,rv:1,fx:{emit:-3,well:2,ineq:-1,gdp:1,legit:1}},
+{id:'e7',s:'Energy',t:'Nuclear Renaissance',d:'Fast-track nuclear. Expensive, divisive.',l:4,dk:4,bc:18,pc:8,pg:0,rv:3,fx:{emit:-6,gdp:2,cap:3,legit:1,appr:-2}},
+{id:'h1',s:'Housing',t:'Community Land Trusts',d:'Collective ownership. Decade to scale.',l:14,dk:0,bc:14,pc:7,pg:0,rv:0,fx:{ineq:-5,well:4,legit:3,gdp:-2}},
+{id:'h2',s:'Housing',t:'Land Value Tax',d:'Tax land. Revenue-rich. Revolt.',l:9,dk:0,bc:3,pc:16,pg:0,rv:6,fx:{ineq:-5,gdp:2,legit:2,appr:-6}},
+{id:'h3',s:'Housing',t:'Planning Bonfire',d:'Abolish planning. Fast, ugly.',l:0,dk:11,bc:1,pc:5,pg:5,rv:2,fx:{gdp:4,ineq:5,well:-3,legit:-2,emit:3}},
+{id:'h4',s:'Housing',t:'Right to Buy Extension',d:'Popular. Depletes stock.',l:0,dk:7,bc:6,pc:2,pg:6,rv:0,fx:{appr:5,ineq:4,well:-2,legit:1,cap:-1}},
+{id:'h5',s:'Housing',t:'Vienna Model',d:'Massive state build. Very expensive.',l:14,dk:0,bc:20,pc:10,pg:0,rv:2,fx:{ineq:-7,well:6,cap:3,gdp:1,legit:3}},
+{id:'h6',s:'Housing',t:'Rent Controls',d:'Cap rents. Relief, supply risk.',l:8,dk:0,bc:2,pc:10,pg:3,rv:0,fx:{ineq:-3,well:3,appr:4,gdp:-2,legit:1}},
+{id:'a1',s:'AI & Tech',t:'Open Public AI',d:'Sovereign, open-source.',l:14,dk:0,bc:16,pc:8,pg:0,rv:1,fx:{cap:4,legit:3,ineq:-3,gdp:-1}},
+{id:'a2',s:'AI & Tech',t:'AI Safety Licensing',d:'Mandatory licensing.',l:7,dk:2,bc:5,pc:10,pg:0,rv:2,fx:{cap:3,legit:3,gdp:-2,appr:1}},
+{id:'a3',s:'AI & Tech',t:'AI Laissez-Faire',d:'No regulation. Workers exposed.',l:0,dk:14,bc:1,pc:2,pg:5,rv:4,fx:{gdp:7,ineq:8,legit:-5,cap:-3,well:-3}},
+{id:'a4',s:'AI & Tech',t:'AI Dividend',d:'Tax AI profits, redistribute.',l:12,dk:0,bc:4,pc:15,pg:0,rv:5,fx:{ineq:-6,well:4,appr:3,gdp:-3,legit:3}},
+{id:'a5',s:'AI & Tech',t:'Algorithmic Accountability',d:'Transparency mandate.',l:10,dk:0,bc:6,pc:8,pg:0,rv:0,fx:{legit:5,cap:2,well:2,gdp:-2}},
+{id:'a6',s:'AI & Tech',t:'AI in Public Services',d:'Deploy across NHS, HMRC.',l:3,dk:6,bc:8,pc:5,pg:2,rv:3,fx:{cap:3,gdp:3,well:-1,ineq:3,appr:-1}},
+{id:'hc1',s:'Healthcare',t:'Preventive Care',d:'Prevention, community, mental health.',l:13,dk:0,bc:12,pc:5,pg:0,rv:0,fx:{well:6,ineq:-3,legit:2,appr:2,gdp:-1}},
+{id:'hc2',s:'Healthcare',t:'NHS Privatisation',d:'Contract out. Corrosive.',l:0,dk:11,bc:3,pc:12,pg:3,rv:2,fx:{gdp:3,ineq:5,legit:-6,well:-2,appr:-4}},
+{id:'hc3',s:'Healthcare',t:'Precision Medicine',d:'Genomics, AI diagnostics.',l:4,dk:5,bc:14,pc:4,pg:0,rv:1,fx:{well:3,gdp:2,ineq:3,cap:2}},
+{id:'hc4',s:'Healthcare',t:'Social Prescribing',d:'Community alongside medicine.',l:10,dk:0,bc:5,pc:3,pg:2,rv:0,fx:{well:5,legit:2,ineq:-2,appr:2}},
+{id:'hc5',s:'Healthcare',t:'Mental Health Parity',d:'Equal funding mental + physical.',l:10,dk:0,bc:8,pc:4,pg:1,rv:0,fx:{well:5,ineq:-2,legit:2,appr:3,gdp:-1}},
+{id:'ed1',s:'Education',t:'Lifelong Learning',d:'Funded accounts cradle to grave.',l:13,dk:0,bc:13,pc:6,pg:0,rv:0,fx:{well:4,ineq:-4,cap:3,legit:2}},
+{id:'ed2',s:'Education',t:'Technical Education',d:'German-style apprenticeships.',l:6,dk:2,bc:10,pc:4,pg:2,rv:1,fx:{gdp:3,ineq:-2,cap:3,well:2}},
+{id:'ed3',s:'Education',t:'AI Tutoring',d:'Adaptive AI in schools.',l:3,dk:7,bc:8,pc:3,pg:3,rv:1,fx:{gdp:2,ineq:4,cap:1,well:1}},
+{id:'ed4',s:'Education',t:'Free School Meals',d:'Simple, popular, child poverty.',l:10,dk:0,bc:7,pc:2,pg:5,rv:0,fx:{well:4,ineq:-3,appr:4,legit:2}},
+{id:'ed5',s:'Education',t:'University Fee Abolition',d:'Free uni. Popular, expensive.',l:10,dk:0,bc:14,pc:8,pg:2,rv:0,fx:{ineq:-3,well:3,appr:4,legit:2,gdp:-1}},
+{id:'cj1',s:'Criminal Justice',t:'Restorative Justice',d:'Community resolution. Tabloid-bait.',l:13,dk:0,bc:7,pc:10,pg:0,rv:0,fx:{well:4,legit:4,ineq:-2,cap:2,appr:-4}},
+{id:'cj2',s:'Criminal Justice',t:'Tough on Crime',d:'Longer sentences. Tabloids approve.',l:0,dk:9,bc:10,pc:2,pg:7,rv:0,fx:{appr:5,well:-3,ineq:4,legit:-2,cap:-2}},
+{id:'cj3',s:'Criminal Justice',t:'Drug Decriminalisation',d:'Brave. Politically brutal.',l:12,dk:0,bc:5,pc:16,pg:0,rv:0,fx:{well:5,ineq:-3,legit:4,appr:-5,cap:2}},
+{id:'cj4',s:'Criminal Justice',t:'Predictive Policing',d:'AI prediction. Nightmare.',l:0,dk:13,bc:8,pc:4,pg:3,rv:0,fx:{gdp:1,cap:2,legit:-6,ineq:5,well:-4}},
+{id:'cj5',s:'Criminal Justice',t:'Prison Reform',d:'Education in prisons. Long-term.',l:10,dk:0,bc:6,pc:7,pg:0,rv:0,fx:{well:3,ineq:-2,legit:3,cap:2,appr:-2}},
+{id:'f1',s:'Food',t:'Agroecology',d:'Small farms, local supply.',l:13,dk:0,bc:10,pc:5,pg:0,rv:0,fx:{emit:-5,well:3,ineq:-2,legit:2,gdp:-1}},
+{id:'f2',s:'Food',t:'Lab Meat Fast-Track',d:'Synthetic food. Corporate control.',l:0,dk:10,bc:3,pc:4,pg:3,rv:2,fx:{emit:-3,gdp:3,ineq:4,legit:-2}},
+{id:'f3',s:'Food',t:'Public Food Procurement',d:'Local organic in schools.',l:11,dk:0,bc:9,pc:3,pg:3,rv:0,fx:{well:4,emit:-2,ineq:-2,appr:3,legit:2}},
+{id:'t1',s:'Transport',t:'Free Public Transit',d:'Zero-fare. Enormous cost.',l:14,dk:0,bc:18,pc:7,pg:0,rv:0,fx:{emit:-6,well:5,ineq:-5,legit:3,gdp:-2}},
+{id:'t2',s:'Transport',t:'EV Subsidy Blitz',d:'EV incentives. Car-dependent.',l:3,dk:4,bc:10,pc:2,pg:3,rv:1,fx:{emit:-3,gdp:2,ineq:2,appr:2}},
+{id:'t3',s:'Transport',t:'AV Deregulation',d:'Self-driving. Private.',l:0,dk:11,bc:2,pc:4,pg:4,rv:3,fx:{gdp:4,ineq:5,emit:-1,legit:-3,cap:-2}},
+{id:'t4',s:'Transport',t:'Active Travel',d:'Cycle lanes, 15-min city.',l:10,dk:0,bc:7,pc:6,pg:1,rv:0,fx:{emit:-4,well:4,legit:2}},
+{id:'t5',s:'Transport',t:'Rail Nationalisation',d:'Trains into public ownership.',l:10,dk:0,bc:16,pc:10,pg:0,rv:3,fx:{cap:3,legit:3,well:3,ineq:-2,gdp:-1}},
+{id:'w1',s:'Welfare',t:'UBI Pilot',d:'£1,000/month for 100,000.',l:12,dk:0,bc:16,pc:12,pg:0,rv:0,fx:{ineq:-5,well:5,legit:3,gdp:-2}},
+{id:'w2',s:'Welfare',t:'Workfare Expansion',d:'Mandatory work. Punitive.',l:0,dk:11,bc:3,pc:3,pg:5,rv:1,fx:{gdp:2,ineq:5,well:-5,legit:-4,appr:2}},
+{id:'w3',s:'Welfare',t:'Universal Childcare',d:'From age 1. Very expensive.',l:12,dk:0,bc:15,pc:5,pg:3,rv:2,fx:{gdp:3,well:5,ineq:-4,legit:3,appr:3}},
+{id:'w4',s:'Welfare',t:'Pension Triple Lock+',d:'Generous pensions. Popular.',l:4,dk:2,bc:10,pc:2,pg:5,rv:0,fx:{appr:5,well:2,ineq:2,legit:1,gdp:-1}},
+{id:'d1',s:'Digital',t:'Data Commons',d:'Citizens own their data.',l:14,dk:0,bc:6,pc:10,pg:0,rv:0,fx:{legit:5,well:2,ineq:-2,gdp:-2,cap:2}},
+{id:'d2',s:'Digital',t:'Platform Tax',d:'Break monopolies. Revenue-rich.',l:9,dk:0,bc:2,pc:16,pg:0,rv:7,fx:{ineq:-3,legit:4,gdp:-2}},
+{id:'d3',s:'Digital',t:'Surveillance Grid',d:'Sensors everywhere. Panopticon.',l:0,dk:15,bc:12,pc:4,pg:3,rv:2,fx:{gdp:3,cap:3,legit:-7,well:-4,ineq:4}},
+{id:'d4',s:'Digital',t:'Digital ID',d:'National identity. Efficient.',l:2,dk:8,bc:8,pc:6,pg:2,rv:2,fx:{cap:4,gdp:2,legit:-3,well:-1}},
+{id:'dm1',s:'Democracy',t:'Citizens\' Assemblies',d:'Random citizens deliberate.',l:12,dk:0,bc:5,pc:12,pg:0,rv:0,fx:{legit:7,cap:2,well:2}},
+{id:'dm2',s:'Democracy',t:'Devolution Deal',d:'Real power to regions.',l:10,dk:0,bc:8,pc:9,pg:2,rv:0,fx:{legit:4,cap:3,ineq:-3}},
+{id:'dm3',s:'Democracy',t:'Emergency Powers',d:'Centralise. Authoritarian.',l:0,dk:14,bc:1,pc:3,pg:8,rv:0,fx:{cap:6,gdp:3,legit:-9,well:-3,appr:-3}},
+{id:'dm4',s:'Democracy',t:'Electoral Reform',d:'PR. Fair, chaotic.',l:9,dk:0,bc:3,pc:14,pg:0,rv:0,fx:{legit:6,appr:-2,cap:1,well:1}},
+{id:'cb1',s:'State Reform',t:'Civil Service Modernisation',d:'Invest in capability.',l:5,dk:0,bc:10,pc:7,pg:0,rv:0,fx:{cap:6,legit:1,gdp:-1,appr:-2}},
+{id:'cb2',s:'State Reform',t:'Public Sector Pay Rise',d:'Recruit talent.',l:6,dk:0,bc:12,pc:4,pg:0,rv:0,fx:{cap:4,legit:2,well:2,gdp:-1,appr:-1}},
+{id:'cb3',s:'State Reform',t:'Outsource & Shrink',d:'Cheap, popular, corrosive.',l:0,dk:10,bc:2,pc:2,pg:6,rv:3,fx:{cap:-5,gdp:3,appr:3,legit:-3,ineq:3}},
+{id:'tx1',s:'Fiscal',t:'Wealth Tax',d:'Annual tax above £5m.',l:9,dk:0,bc:3,pc:14,pg:0,rv:8,fx:{ineq:-5,gdp:-2,legit:2,appr:-3}},
+{id:'tx2',s:'Fiscal',t:'Corporation Tax Cut',d:'Revenue falls, growth rises.',l:0,dk:8,bc:1,pc:3,pg:4,rv:-4,fx:{gdp:4,ineq:4,legit:-2,appr:2}},
+{id:'tx3',s:'Fiscal',t:'Carbon Tax',d:'Price carbon. Revenue-positive.',l:8,dk:0,bc:2,pc:10,pg:0,rv:6,fx:{emit:-6,gdp:-2,legit:3,appr:-2}},
+{id:'tx4',s:'Fiscal',t:'Financial Transaction Tax',d:'Tiny levy, big revenue.',l:7,dk:0,bc:2,pc:12,pg:0,rv:5,fx:{ineq:-2,gdp:-1,legit:2}},
+{id:'tx5',s:'Fiscal',t:'VAT Cut on Essentials',d:'Revenue hit, popular.',l:4,dk:0,bc:1,pc:3,pg:4,rv:-3,fx:{well:3,ineq:-2,appr:4,gdp:1}},
+];
+
+// CRISES
+const CRISES=[
+{turn:2,icon:'💷',title:'Sterling Crash',desc:'Pound drops 8%. Imports spike.',opts:[
+{t:'Austerity Signal',d:'Spending restraints.',fx:{bud:-8,appr:-4,legit:2,gdp:-2,well:-2},tags:['painful']},
+{t:'Defy Markets',d:'Hold programme.',fx:{pc:-8,legit:3,appr:2,bud:-3},tags:['bold']},
+{t:'Deregulation',d:'Woo investors.',fx:{gdp:3,ineq:4,legit:-3,spec:5},tags:['dark']}]},
+{turn:4,icon:'⚡',title:'Energy Shock',desc:'Gas +40%. Fuel poverty.',chain:'energy',opts:[
+{t:'Price Cap',d:'Treasury bleeds.',fx:{bud:-14,appr:5,well:3,legit:3,gdp:-2},tags:['expensive']},
+{t:'Windfall Tax',d:'Industry howls.',fx:{bud:4,appr:3,legit:2,gdp:-3,pc:-10},tags:['bold']},
+{t:'Markets Clear',d:'Permanent scar.',fx:{appr:-10,well:-5,ineq:6,legit:-5,gdp:2},tags:['devastating']}]},
+{turn:6,icon:'🤖',title:'AI Displacement',desc:'200k jobs go.',chain:'ai',opts:[
+{t:'Transition Fund',d:'Retraining.',fx:{bud:-12,pc:-6,well:3,legit:4,ineq:-2},tags:['costly']},
+{t:'Automation Levy',d:'Tax AI.',fx:{gdp:-2,ineq:-4,legit:3,pc:-10,appr:1},tags:['radical']},
+{t:'Industry Handles It',d:'You stay out.',fx:{gdp:4,ineq:6,legit:-4,well:-4,appr:-3},tags:['corrosive']}]},
+{turn:8,icon:'🏦',title:'Bank Wobble',desc:'Mid-tier bank fails.',opts:[
+{t:'Bailout',d:'Nationalise.',fx:{bud:-15,legit:3,appr:2,gdp:-1,cap:2,debt:15},tags:['costly']},
+{t:'Wind-Down',d:'Let it fail.',fx:{bud:-6,pc:-6,legit:2,gdp:-2,appr:-2},tags:['turbulent']},
+{t:'Deregulate',d:'Moral hazard.',fx:{gdp:3,ineq:5,legit:-4,cap:-3},tags:['dark']}]},
+{turn:10,icon:'🌍',title:'Climate Emergency',desc:'Floods and deaths.',chain:'climate',opts:[
+{t:'Green New Deal',d:'Massive package.',fx:{bud:-18,emit:-10,legit:5,cap:3,gdp:-3,appr:4,debt:10},tags:['transformative']},
+{t:'Adaptation',d:'Insufficient.',fx:{bud:-8,emit:-2,legit:1,appr:1},tags:['inadequate']},
+{t:'Deflect',d:'Announce summit.',fx:{pc:-4,legit:-6,appr:-4,well:-3},tags:['corrosive']}]},
+{turn:12,icon:'⚔️',title:'Security Crisis',desc:'NATO confrontation.',opts:[
+{t:'NATO Commitment',d:'Defence 3% GDP.',fx:{bud:-14,pc:-5,gdp:-2,legit:3,appr:2,well:-2,debt:8},tags:['expensive']},
+{t:'Diplomacy',d:'Allies frustrated.',fx:{pc:-8,legit:2,appr:-2,gdp:1},tags:['isolated']},
+{t:'War Economy',d:'Social cuts.',fx:{gdp:4,well:-5,ineq:5,emit:4,cap:2,appr:1},tags:['dark']}]},
+{turn:14,icon:'📱',title:'Platform Scandal',desc:'Election manipulation.',opts:[
+{t:'Regulate',d:'Fast-track.',fx:{legit:6,pc:-12,cap:2,gdp:-3,appr:3},tags:['principled']},
+{t:'Inquiry',d:'Slow.',fx:{legit:2,pc:-3,appr:1},tags:['cautious']},
+{t:'Self-Regulate',d:'Zero substance.',fx:{legit:-4,gdp:1,appr:1,pc:4},tags:['weak']}]},
+{turn:16,icon:'💊',title:'NHS Crisis',desc:'14hr waits. Strikes.',opts:[
+{t:'£15bn Injection',d:'Staff, beds.',fx:{bud:-15,well:5,legit:4,appr:5,gdp:-1,debt:8},tags:['necessary']},
+{t:'Reform',d:'Restructure.',fx:{bud:-6,pc:-8,cap:2,well:2,appr:1},tags:['technocratic']},
+{t:'Private',d:'Dependency.',fx:{bud:-8,well:2,ineq:5,legit:-4,appr:2},tags:['corrosive']}]},
+{turn:18,icon:'🏚️',title:'Homelessness',desc:'Child dies in temp housing.',opts:[
+{t:'Housing First',d:'Requisition.',fx:{bud:-14,pc:-10,well:5,ineq:-5,legit:5,appr:4},tags:['radical']},
+{t:'Shelters',d:'Temporary.',fx:{bud:-6,well:1,appr:2,legit:1},tags:['insufficient']},
+{t:'Blame Councils',d:'Everyone sees through it.',fx:{legit:-6,appr:-3,well:-2,cap:-3},tags:['destructive']}]}
+];
+const CHAINS={
+energy:{turn:7,icon:'🥶',title:'Winter Deaths',desc:'Excess deaths +40%.',opts:[{t:'Warm Homes Fund',d:'Direct payments.',fx:{bud:-10,well:3,appr:3,legit:2},tags:['costly']},{t:'Nothing',d:'Initial response stands.',fx:{well:-4,legit:-3,appr:-4},tags:['callous']}]},
+ai:{turn:9,icon:'📉',title:'AI Unemployment',desc:'Workers unrecovered.',opts:[{t:'Jobs Guarantee',d:'State employment.',fx:{bud:-12,well:4,ineq:-3,legit:3,gdp:-1,debt:6},tags:['ambitious']},{t:'Benefits',d:'Payments flowing.',fx:{bud:-6,well:1,appr:1},tags:['plaster']}]},
+climate:{turn:13,icon:'🔥',title:'2nd Climate Shock',desc:'Another extreme event.',opts:[{t:'Double Down',d:'Accelerate.',fx:{bud:-12,emit:-8,legit:4,gdp:-3,appr:3,debt:6},tags:['heroic']},{t:'Stay Course',d:'Credible.',fx:{bud:-4,emit:-2,appr:-1},tags:['disappointing']}]}
+};
+
+const BRIEFS=['Columnists debate transformation or transition. Bond markets watching.','Opposition: reckless. Think tanks compete overnight.','Kitchen-table reality. Voters want relief.','AI companies investing or leaving.','Damning NAO report on NHS.','Thousands march over housing.','Climate Committee scathing. Net zero missed.','Major restructuring. Work precarious.','Brutal by-election loss.','Global supply disruption.','Crime stats weaponised.','Education data lands.','Inequality data. Both sides cherry-pick.','Midterm. Settled view forming.','Data breach: digital governance front & centre.','Geographic inequality stark.','Energy strategy assessed.','Electoral costume on every decision.','Ministers brief on legacy.','Term crystallises. History drafts.','Food bank record. Welfare under microscope.','University funding crisis.','Transport strikes.','Minister gaffe. Vicious news cycle.','Trade deal collapses.','Youth unemployment ticks up.','Water scandal. Privatisation reignites.','Childcare costs dominate.'];
+const HEADS=['New Government','First Budget','Cost of Living','Tech Signals','NHS Breaking Point','Generation Rent','Climate Verdict','Automation Anxiety','Opposition Surge','Supply Crisis','Crime Debate','Education Reform','Inequality Audit','Mid-Term','Digital Rights','Regional Divide','Energy Review','Electoral Maths','Legacy Questions','Final Assessment','Food Poverty','University Crisis','Transport Strikes','Minister Under Fire','Trade Collapse','Youth Unemployment','Water Scandal','Childcare Crisis'];
+let briefOrd=[];
+function shuffleBr(){let a=Array.from({length:BRIEFS.length},(_,i)=>i);for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}briefOrd=a}
+
+function deal(){
+  let av=P.filter(p=>!S.used.has(p.id));if(av.length<5){S.used.clear();av=[...P]}
+  let secs=[...new Set(av.map(p=>p.s))],h=[],ss=pick(secs,secs.length);
+  for(let s of ss){if(h.length>=5)break;let o=av.filter(p=>p.s===s&&!h.find(x=>x.id===p.id));if(o.length)h.push(pick(o,1)[0])}
+  while(h.length<5){let r=av.filter(p=>!h.find(x=>x.id===p.id));if(!r.length)break;h.push(pick(r,1)[0])}
+  return h;
+}
+function pick(a,n){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,n)}
+function getMostPop(items){let best=null,bs=-999;items.forEach((p,i)=>{let sc=(p.fx.appr||0)-(p.fx.ineq||0)*.3+(p.fx.well||0)*.5+(p.pg||0)*.2;if(sc>bs){bs=sc;best=i}});return best}
+
+function startGame(){S=fresh();shuffleBr();hand=deal();updMood();show('game-screen');render()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function borrow(a){let bc=borrowCap();if(a>bc.lg||a<=0)return;S.bud+=a;S.debt+=a;render()}
+function pollPub(){if(S.polls<=0||S.pRev)return;S.polls--;S.pRev=true;render();setTimeout(()=>{let el=document.getElementById('prBox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},100)}
+
+function render(){
+  let yr=2026+Math.floor(S.turn/4),q=(S.turn%4)+1,yN=Math.floor(S.turn/4)+1;
+  document.getElementById('yr').textContent=yr;
+  document.getElementById('qr').textContent=`Q${q} · Year ${yN} of 5`;
+  document.getElementById('dB').textContent=S.bud;document.getElementById('dC').textContent=S.pc;document.getElementById('dD').textContent=S.debt;
+  document.getElementById('pB').className='pill'+(S.bud<10?' dn':'');document.getElementById('pC').className='pill'+(S.pc<10?' dn':'');document.getElementById('pD').className='pill'+(S.debt>80?' dw':'');
+  document.getElementById('specM').style.left=Math.max(2,Math.min(98,S.spec))+'%';
+  let cm=capMult(),prev=S.prevSnap;
+  const hints={GDP:'→ revenue, wellbeing',Well:'← GDP, inequality',Ineq:'→ legitimacy, wellbeing',Emit:'→ GDP damage >110',Cap:`×${cm.toFixed(1)} policy power`,Legit:'→ survival, borrowing'};
+  const gs=[{l:'GDP',k:'gdp',v:S.gdp,max:200,c:'var(--gn)',w:S.gdp<85},{l:'Well',k:'well',v:S.well,max:100,c:'var(--bl)',w:S.well<30},{l:'Ineq',k:'ineq',v:S.ineq,max:100,c:'var(--or)',w:S.ineq>65},{l:'Emit',k:'emit',v:S.emit,max:150,c:'var(--pr)',w:S.emit>110},{l:'Cap',k:'cap',v:S.cap,max:100,c:'var(--cy)',w:S.cap<25},{l:'Legit',k:'legit',v:S.legit,max:100,c:S.legit<25?'var(--rd)':'var(--gd)',w:S.legit<25}];
+  document.getElementById('gauges').innerHTML=gs.map(g=>{
+    let pct=Math.max(0,Math.min(100,(g.v/g.max)*100)),dH='';
+    if(prev){let d=Math.round(S[g.k])-Math.round(prev[g.k]);if(d!==0){let good=(['ineq','emit'].includes(g.k))?d<0:d>0;dH=`<div class="ga-d ${good?'up':'dnn'}">${d>0?'+':''}${d}</div>`}else dH='<div class="ga-d nt">—</div>'}
+    return`<div class="ga ${g.w?'warn':''}"><div class="ga-v">${Math.round(g.v)}</div><div class="ga-l">${g.l}</div>${dH}<div class="ga-hint">${hints[g.l]}</div><div class="ga-bar"><div class="ga-fill" style="width:${pct}%;background:${g.c}"></div></div></div>`}).join('');
+
+  let rv=calcRev(),bc=borrowCap();
+  document.getElementById('fiscA').innerHTML=`<div class="fisc"><div class="fr"><span class="fl">Tax Rev (GDP)</span><span class="fv fg">+${rv.gross}bn</span></div><div class="fr"><span class="fl">Debt Service</span><span class="fv fd">${rv.ds>0?'-'+rv.ds+'bn':'0'}</span></div><div class="fr"><span class="fl">Net Rev/q</span><span class="fv ${rv.net>=0?'fg':'fd'}">${rv.net>=0?'+':''}${rv.net}bn</span></div><div class="fr"><span class="fl">Debt · Conf</span><span class="fv">${S.debt}bn · <span class="fb">${bc.conf}%</span></span></div><div class="brow"><div class="bbtn ${bc.sm<5?'dis':''}" onclick="${bc.sm>=5?`borrow(${bc.sm})`:''}"><span class="ba">+${bc.sm}bn</span><span class="bc2">small</span></div><div class="bbtn ${bc.lg<10?'dis':''}" onclick="${bc.lg>=10?`borrow(${bc.lg})`:''}"><span class="ba">+${bc.lg}bn</span><span class="bc2">large</span></div></div></div>`;
+
+  let mh='';
+  if(S.mFoc){let ic={stable:'😐',restless:'😤',volatile:'🔥'};mh=`<div class="mood ${S.mSt}"><div class="mi">${ic[S.mSt]}</div><div class="mt"><div class="ms ${S.mSt}">${S.mSt} — ${S.mFoc.label}</div><div class="md">${S.mFoc.demand}</div></div></div>`}
+  else mh=`<div class="mood"><div class="mi">😐</div><div class="mt"><div class="ms stable">Stable</div><div class="md">No dominant concern. Room to set agenda.</div></div></div>`;
+  document.getElementById('moodA').innerHTML=mh;
+  let op=getOppo();document.getElementById('oppoA').innerHTML=op?`<div class="oppo"><div class="oppo-l">Opposition</div><div class="oppo-t">${op.t}</div></div>`:'';
+  let bi=briefOrd[S.turn%briefOrd.length];
+  document.getElementById('briefA').innerHTML=`<div class="brief ${S.spec>55?'dk':''}"><div class="bh">Briefing</div><div class="bhl">${HEADS[bi%HEADS.length]}</div><div class="bb">${BRIEFS[bi]}</div></div>`;
+
+  // Action buttons: Poll, Think Tank, Reshuffle
+  let ttAvail=S.ttUses>0&&S.mFoc&&!S.ttPolicy;
+  let rsAvail=S.reshuffles<S.maxReshuffles;
+  let rsLabel=S.reshuffles===0?'Fresh start':S.reshuffles===1?'Diminishing returns':'Last resort';
+  let rsGain=[12,7,3][S.reshuffles]||0;
+  document.getElementById('actionsA').innerHTML=`<div class="actions">
+    <button class="act-btn act-poll ${S.polls<=0||S.pRev?'used':''}" onclick="${S.polls>0&&!S.pRev?'pollPub()':''}"><span class="act-icon">📊</span>Poll<span class="act-sub">${S.polls} left</span></button>
+    <button class="act-btn act-tt ${!ttAvail?'used':''}" onclick="${ttAvail?'useThinkTank()':''}"><span class="act-icon">🏛️</span>Think Tank<span class="act-sub">${S.ttUses} left</span></button>
+    <button class="act-btn act-rs ${!rsAvail?'used':''}" onclick="${rsAvail?'reshuffle()':''}"><span class="act-icon">🔄</span>Reshuffle<span class="act-sub">${rsAvail?'+'+rsGain+'⚡ · '+rsLabel:'exhausted'}</span></button>
+  </div>`;
+
+  // Results area
+  let resHtml='';
+  let popI=S.pRev?getMostPop(hand.concat(S.ttPolicy?[S.ttPolicy]:[])):null;
+  if(S.pRev&&popI!==null){
+    let allCards=hand.concat(S.ttPolicy?[S.ttPolicy]:[]);
+    resHtml+=`<div class="poll-r" id="prBox">📊 Polling favours: <strong>${allCards[popI].t}</strong></div>`;
+  }
+  if(S.ttResult){
+    let tr=S.ttResult;
+    resHtml+=`<div class="tt-result ${tr.success?'success':'fail'}" id="ttBox">${tr.success?'✅':'⚠️'} Think tank delivered: <strong>${tr.policy.t}</strong>. ${tr.success?'Implementation on track — added to your options.':'Rushed policy — unintended consequences. Added anyway, but effects are negative.'}</div>`;
+  }
+  document.getElementById('resultA').innerHTML=resHtml;
+
+  // Cards
+  let allHand=hand.concat(S.ttPolicy?[S.ttPolicy]:[]);
+  let sel=S.sel;
+  let tB=Object.values(sel).reduce((a,id)=>{let p=allHand.find(x=>x.id===id)||P.find(x=>x.id===id);return a+(p?p.bc:0)},0);
+  let tC=Object.values(sel).reduce((a,id)=>{let p=allHand.find(x=>x.id===id)||P.find(x=>x.id===id);return a+(p?p.pc:0)},0);
+
+  document.getElementById('decA').innerHTML=`<div class="dl">Decisions</div>
+  ${allHand.map((p,i)=>{
+    let is=Object.values(sel).includes(p.id),dk=p.dk>p.l;
+    let xB=!is&&(tB+p.bc>S.bud),xC=!is&&(tC+p.pc>S.pc),lk=!is&&(xB||xC);
+    let lr=xB?'(no budget)':xC?'(no capital)':'';
+    let ip=S.pRev&&i===popI;let isTT=p._isTT;
+    let fxH=Object.entries(p.fx).map(([k,v])=>{
+      let g=(['ineq','emit'].includes(k))?v<0:v>0;
+      let lb={gdp:'GDP',well:'Well',ineq:'Ineq',emit:'Emit',cap:'Cap',legit:'Legit',appr:'Appr',debt:'Debt'}[k]||k;
+      return`<span class="fx ${g?'fxg':'fxb'}">${lb}${v>0?'+':''}${v}</span>`}).join('');
+    let pgH=p.pg?`<span class="cg">+${p.pg}⚡</span>`:'';
+    let rvH=p.rv?`<span class="tg tr">+${p.rv} rev</span>`:'';
+    return`<div class="dc ${is?'sel':''} ${is&&dk?'dko':''} ${lk?'lk':''} ${ip?'pop':''} ${isTT?'tt-new':''}" onclick="${lk?'return false':`togA(${i})`}">
+    <div class="dt"><div class="dti">${p.t}${lk?' <span style="font-size:.6rem;color:var(--tx3)">'+lr+'</span>':''}</div>
+    <div class="dco"><span class="cb">💰${p.bc}</span><span class="cp">⚡${p.pc}</span>${pgH}</div></div>
+    <div class="dd">${p.d}</div><div class="dfx">${fxH}</div>
+    <div class="dtg"><span class="tg tn">${p.s}</span>${dk?'<span class="tg td">dark</span>':'<span class="tg tl2">light</span>'}${rvH}</div></div>`}).join('')}`;
+
+  document.getElementById('rem').textContent=`💰${S.bud-tB} · ⚡${S.pc-tC} · Debt ${S.debt}`;
+  document.getElementById('sg').scrollTop=0;
+}
+
+function togA(i){
+  let allHand=hand.concat(S.ttPolicy?[S.ttPolicy]:[]);
+  let p=allHand[i],k='s'+i;if(S.sel[k])delete S.sel[k];else S.sel[k]=p.id;render();
+}
+
+function advance(){
+  let snap={gdp:S.gdp,well:S.well,ineq:S.ineq,emit:S.emit,cap:S.cap,legit:S.legit,appr:S.appr,bud:S.bud,pc:S.pc,debt:S.debt,spec:S.spec};
+  S.hist.push(snap);
+  let tL=0,tD=0,addr=false,nRev=0,chosen=[],cm=capMult();
+  let allHand=hand.concat(S.ttPolicy?[S.ttPolicy]:[]);
+
+  Object.values(S.sel).forEach(id=>{
+    let p=allHand.find(x=>x.id===id)||P.find(x=>x.id===id);if(!p)return;
+    S.bud-=p.bc;S.pc-=p.pc;S.pc+=p.pg||0;
+    tL+=p.l||0;tD+=p.dk||0;if(!p._isTT)S.used.add(p.id);
+    nRev+=p.rv||0;chosen.push(p);
+    if(S.mFoc){let mk=S.mFoc.key;
+      if(mk==='housing'&&p.s==='Housing')addr=true;if(mk==='nhs'&&p.s==='Healthcare')addr=true;
+      if(mk==='climate'&&p.fx.emit&&p.fx.emit<0)addr=true;if(mk==='economy'&&p.fx.gdp&&p.fx.gdp>0)addr=true;
+      if(mk==='inequality'&&p.fx.ineq&&p.fx.ineq<0)addr=true;if(mk==='trust'&&p.fx.legit&&p.fx.legit>0)addr=true;
+      if(mk==='jobs'&&(p.fx.gdp&&p.fx.gdp>0||p.fx.well&&p.fx.well>0))addr=true;
+      if(mk==='crime'&&p.s==='Criminal Justice')addr=true;if(mk==='debt'&&p.rv&&p.rv>3)addr=true;
+      if(p._isTT)addr=true; // TT always addresses mood since it's generated for it
+    }
+    Object.entries(p.fx).forEach(([k,v])=>{
+      let val=v*(['gdp','well','ineq','emit','legit','appr','cap'].includes(k)?cm:1);
+      if(k==='debt')S.debt+=v;else if(S[k]!==undefined)S[k]+=val;
+    });
+  });
+
+  if(S.mSt==='volatile'&&!addr){S.legit-=5;S.appr-=4;S.mIgn++;if(S.mIgn>=2){S.legit-=5;S.appr-=3}}
+  else if(S.mSt==='restless'&&!addr){S.legit-=2;S.appr-=2}
+  if(addr)S.mIgn=0;
+  S.spec=Math.max(0,Math.min(100,S.spec+(tD-tL)*.5));
+  cascade();
+  let rv=calcRev();S.bud=Math.round(Math.max(0,Math.min(80,S.bud+rv.net+nRev)));
+  let pcR=Math.round(S.legit*.03+S.appr*.02)+1;
+  S.pc=Math.round(Math.max(0,Math.min(60,S.pc+pcR)));
+  S.appr+=(S.well-50)*.04+(S.legit-50)*.05+(50-S.ineq)*.03-1.5;
+  S.cap-=1;
+  clampAll();
+  S.sel={};S.turn++;S.pRev=false;S.cpRev=false;S.ttPolicy=null;S.ttResult=null;
+  showQR(snap,chosen,cm);
+}
+
+function showQR(prev,chosen,cm){
+  let m=document.getElementById('moC'),rows='';
+  const labels={gdp:'GDP',well:'Wellbeing',ineq:'Inequality',emit:'Emissions',cap:'Capacity',legit:'Legitimacy',appr:'Approval'};
+  const inv=['ineq','emit'];
+  ['gdp','well','ineq','emit','cap','legit','appr'].forEach(k=>{
+    let d=Math.round(S[k]*10)/10-Math.round(prev[k]*10)/10,rd=Math.round(d*10)/10;if(rd===0)return;
+    let good=inv.includes(k)?rd<0:rd>0;
+    rows+=`<div class="qr-row"><span class="qr-metric">${labels[k]}</span><span class="qr-val ${good?'up':'dn'}">${rd>0?'+':''}${rd}</span></div>`;
+  });
+  let budD=S.bud-prev.bud,debtD=S.debt-prev.debt;
+  if(budD)rows+=`<div class="qr-row"><span class="qr-metric">Budget</span><span class="qr-val ${budD>0?'up':'dn'}">${budD>0?'+':''}${budD}bn</span></div>`;
+  if(debtD)rows+=`<div class="qr-row"><span class="qr-metric">Debt</span><span class="qr-val dn">+${debtD}bn</span></div>`;
+  let chH=chosen.length?chosen.map(p=>`<span class="tg tn" style="font-size:.72rem">${p.t}</span>`).join(' '):'<span style="font-size:.78rem;color:var(--tx3)">No policies enacted</span>';
+  m.innerHTML=`<div class="qr-title">Quarter Report</div><div class="qr-section"><div class="qr-head">Enacted</div><div style="display:flex;gap:3px;flex-wrap:wrap">${chH}</div></div><div class="qr-section"><div class="qr-head">Impact</div>${rows||'<div style="font-size:.78rem;color:var(--tx3)">No significant changes</div>'}</div><div class="qr-cap">State Capacity ×${cm.toFixed(1)} multiplied all policy outcomes</div><button class="btn-qr" onclick="closeQR()">Continue</button>`;
+  document.getElementById('moO').classList.add('active');
+}
+function closeQR(){
+  document.getElementById('moO').classList.remove('active');
+  S.prevSnap={gdp:S.gdp,well:S.well,ineq:S.ineq,emit:S.emit,cap:S.cap,legit:S.legit,appr:S.appr};
+  for(let[f,ch] of Object.entries(CHAINS)){if(S.cFlags[f]&&ch.turn===S.turn){showCrisis(ch,true);return}}
+  let cr=CRISES.find(c=>c.turn===S.turn);if(cr){showCrisis(cr,false);return}
+  if(S.legit<=5){endLeg();return}if(S.turn>=S.maxT){endGame();return}
+  updMood();hand=deal();render();
+}
+
+function showCrisis(c,isChain,fromPoll){
+  if(!fromPoll)S.cpRev=false;window._cr=c;window._crChain=isChain;
+  let m=document.getElementById('moC');
+  let cw=isChain?'<div class="cw">⚠️ Consequence of earlier decision.</div>':'';
+  let cn=c.chain?'<div class="cw">Response will have further consequences.</div>':'';
+  let allLk=c.opts.every(o=>(o.fx.bud||0)<0&&Math.abs(o.fx.bud||0)>S.bud);
+  let someLk=c.opts.some(o=>(o.fx.bud||0)<0&&Math.abs(o.fx.bud||0)>S.bud);
+  let fw=someLk?`<div class="fw">⚠️ Budget: ${S.bud}bn. Some options unaffordable.</div>`:'';
+  let popI=S.cpRev?getMostPop(c.opts.map(o=>({fx:o.fx,pg:0}))):null;
+  let fb='';
+  if(allLk)fb=`<div class="co" onclick="crFallback()" style="border-color:var(--rd)"><div class="cot">Do Nothing — Can't Afford to Act</div><div class="cod">Fiscal position leaves you powerless.</div><div class="cofx"><span class="fx fxb">Legit-6</span><span class="fx fxb">Appr-5</span><span class="fx fxb">Well-3</span></div></div>`;
+  m.innerHTML=`<div class="modal-i">${c.icon}</div><h3>${c.title}</h3><p>${c.desc}</p>${cw}${cn}${fw}
+  ${c.opts.map((o,i)=>{
+    let bcc=Math.abs(o.fx.bud||0),ca=(o.fx.bud||0)<0&&bcc>S.bud,ip=S.cpRev&&i===popI;
+    return`<div class="co ${ca?'clk':''} ${ip?'pop':''}" onclick="${ca?'':`resCr(${i})`}">
+    <div class="cot">${o.t}${ca?' <span style="font-size:.6rem;color:var(--rd)">(can\'t afford)</span>':''}${ip?' <span style="font-size:.6rem;color:var(--pr)">★ popular</span>':''}</div>
+    <div class="cod">${o.d}</div>
+    <div class="cofx">${Object.entries(o.fx).map(([k,v])=>{let g=(['ineq','emit','spec'].includes(k))?v<0:v>0;if(k==='bud'||k==='pc')g=v>0;if(k==='debt')g=false;let lb={gdp:'GDP',well:'Well',ineq:'Ineq',emit:'Emit',cap:'Cap',legit:'Legit',appr:'Appr',bud:'💰',pc:'⚡',spec:'→Dark',debt:'Debt'}[k]||k;return`<span class="fx ${g?'fxg':'fxb'}">${lb}${v>0?'+':''}${v}</span>`}).join('')}</div>
+    <div class="dtg" style="margin-top:2px">${(o.tags||[]).map(t=>`<span class="tg tn">${t}</span>`).join('')}</div></div>`}).join('')}${fb}
+  <div class="cpoll"><button class="btn-cp ${S.polls<=0||S.cpRev?'used':''}" onclick="crPoll()">📊 Poll (${S.polls} left)</button></div>`;
+  document.getElementById('moO').classList.add('active');
+}
+function crPoll(){if(S.polls<=0||S.cpRev)return;S.polls--;S.cpRev=true;showCrisis(window._cr,window._crChain,true)}
+function resCr(i){
+  let c=window._cr,o=c.opts[i],bcc=Math.abs(o.fx.bud||0);if((o.fx.bud||0)<0&&bcc>S.bud)return;
+  Object.entries(o.fx).forEach(([k,v])=>{if(k==='bud')S.bud+=v;else if(k==='pc')S.pc+=v;else if(k==='debt')S.debt+=v;else if(k==='spec')S.spec=Math.max(0,Math.min(100,S.spec+v));else if(S[k]!==undefined)S[k]+=v});
+  if(c.chain)S.cFlags[c.chain]=true;clampAll();
+  document.getElementById('moO').classList.remove('active');
+  if(S.legit<=5){endLeg();return}if(S.turn>=S.maxT){endGame();return}
+  updMood();hand=deal();render();
+}
+function crFallback(){
+  S.legit-=6;S.appr-=5;S.well-=3;if(window._cr.chain)S.cFlags[window._cr.chain]=true;clampAll();
+  document.getElementById('moO').classList.remove('active');
+  if(S.legit<=5){endLeg();return}if(S.turn>=S.maxT){endGame();return}
+  updMood();hand=deal();render();
+}
+function clampAll(){['gdp','well','ineq','emit','cap','legit','appr'].forEach(k=>{S[k]=Math.max(0,Math.min(k==='gdp'?300:k==='emit'?200:100,S[k]))});S.bud=Math.max(0,S.bud);S.pc=Math.max(0,Math.min(60,S.pc));S.debt=Math.max(0,S.debt)}
+
+function calcLegacy(){
+  let st=S.legit*.25+S.cap*.2+Math.max(0,100-S.ineq)*.15+S.well*.15+Math.max(0,100-S.debt*.5)*.1+S.appr*.05+Math.min(S.gdp,150)*.1;
+  if(S.cap<25)st*=.7;if(S.legit<25)st*=.7;if(S.debt>100)st*=.8;return Math.round(Math.max(0,Math.min(100,st)));
+}
+function legGrade(s){if(s>=80)return{g:'A',d:'Durable transformation.'};if(s>=65)return{g:'B',d:'Solid foundations.'};if(s>=50)return{g:'C',d:'Mixed record.'};if(s>=35)return{g:'D',d:'Precarious.'};return{g:'F',d:'Unsustainable.'}}
+
+function endLeg(){document.getElementById('end-screen').innerHTML=`<div class="tl">Collapsed</div><div class="end-v" style="color:var(--rs)">Crisis of Legitimacy</div><div class="end-d">Mass protests force dissolution.</div><div class="end-stats"><div class="es"><div class="esv" style="color:var(--rd)">${Math.round(S.legit)}</div><div class="esl">Legitimacy</div></div><div class="es"><div class="esv">${Math.floor(S.turn/4)+1}y</div><div class="esl">Served</div></div><div class="es"><div class="esv">${S.debt}bn</div><div class="esl">Debt</div></div></div><button class="btn-p" onclick="startGame()">Try Again</button>`;show('end-screen')}
+
+function endGame(){
+  let p=portrait(),ls=calcLegacy(),lg=legGrade(ls);
+  document.getElementById('end-screen').innerHTML=`<div class="tl">Term Complete · 2031</div><div class="end-v" style="color:${p.color}">${p.title}</div><div class="end-d">${p.sub}</div>
+  <div class="legacy"><div class="legacy-score" style="color:${p.color}">${ls}</div><div class="legacy-label">Legacy Score</div><div class="legacy-desc">Grade ${lg.g}: ${lg.d}</div></div>
+  <div class="end-stats">
+  <div class="es"><div class="esv" style="color:var(--gn)">${Math.round(S.gdp)}</div><div class="esl">GDP</div></div>
+  <div class="es"><div class="esv" style="color:var(--bl)">${Math.round(S.well)}</div><div class="esl">Wellbeing</div></div>
+  <div class="es"><div class="esv" style="color:var(--or)">${Math.round(S.ineq)}</div><div class="esl">Inequality</div></div>
+  <div class="es"><div class="esv" style="color:var(--pr)">${Math.round(S.emit)}</div><div class="esl">Emissions</div></div>
+  <div class="es"><div class="esv" style="color:var(--cy)">${Math.round(S.cap)}</div><div class="esl">Capacity</div></div>
+  <div class="es"><div class="esv" style="color:var(--gd)">${Math.round(S.legit)}</div><div class="esl">Legitimacy</div></div>
+  <div class="es"><div class="esv" style="color:var(--or)">${S.debt}bn</div><div class="esl">Debt</div></div>
+  <div class="es"><div class="esv">${Math.round(S.appr)}%</div><div class="esl">Approval</div></div>
+  <div class="es"><div class="esv">${Math.round(S.spec)}</div><div class="esl">Spectrum</div></div></div>
+  <div class="port"><h4>Society Portrait: 2031</h4><p>${p.text}</p></div>
+  <button class="btn-p" onclick="startGame()">Play Again</button>`;show('end-screen');
+}
+function portrait(){
+  let s=S.spec,d=S.debt,dn=d>100?' Debt hangs over everything.':d>60?' Debt constraining.':'';
+  if(s<20)return{title:'The Commons Republic',sub:'Shared ownership, distributed power.',color:'var(--cy)',text:'Co-ops, affordable housing, public AI. Wellbeing surged. Capacity built patiently. Critics call it slow. Citizens call it theirs.'+dn};
+  if(s<38)return{title:'The Social Market',sub:'Growth with guardrails.',color:'var(--gn)',text:'Green industry boomed. AI regulated. Services improved. Prosperous, moderately equal.'+dn};
+  if(s<55)return{title:'The Divided Plenty',sub:'Abundance, fractured.',color:'var(--gd)',text:'More of everything, distributed by postcode. GDP grew, gains concentrated. Abundance real — anger too.'+dn};
+  if(s<75)return{title:'The Gilded Engine',sub:'Captured by the few.',color:'var(--or)',text:'Extraordinary growth. Ownership concentrated. Institutions hollowed. Rich and fragile.'+dn};
+  return{title:'The Panopticon of Plenty',sub:'Everything abundant. Nothing yours.',color:'var(--rs)',text:'Material abundance. Everything privately owned. State dismantled. Legitimacy barely survived.'+dn};
+}
+</script>
+</body>
+</html>
